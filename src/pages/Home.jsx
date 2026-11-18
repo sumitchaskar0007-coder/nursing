@@ -173,15 +173,15 @@ const Home = () => {
   const testimonials = [
     {
       id: 1,
-      name: "Priya Sharma",
-      role: "GNM Graduate",
-      company: "Sahyadri Hospital, Pune",
+      name: "Harshada",
+      role: "Hospital Partner",
+      company: "Dinanath Hospital, Pune",
       quote: "The clinical training and faculty guidance at Jadhavar Institute prepared me perfectly for my nursing career.",
       rating: 5
     },
     {
       id: 2,
-      name: "Rahul Deshmukh",
+      name: "Shreya",
       role: "Nursing Supervisor",
       company: "Ruby Hall Clinic",
       quote: "The comprehensive nursing education and hands-on clinical experience gave me confidence to excel in critical care.",
@@ -189,8 +189,8 @@ const Home = () => {
     },
     {
       id: 3,
-      name: "Dr. Anjali Patil",
-      role: "Chief Nursing Officer",
+      name: "Kiran Balerao",
+      role: "Chief Medical Care",
       company: "Apollo Hospitals",
       quote: "We consistently hire nurses from Jadhavar Institute for their excellent clinical skills and compassionate patient care.",
       rating: 5

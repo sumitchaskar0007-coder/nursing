@@ -54,14 +54,14 @@ const Navbar = () => {
       }`}
     >
       <div className="container-custom">
-        <div className="flex items-center justify-between h-16 sm:h-18 md:h-20">
+        <div className="flex h-16 items-center justify-between sm:h-[4.5rem] md:h-20">
 
           {/* LOGO – fully responsive */}
           <Link to="/" className="flex items-center">
             <img
-              src="/assets/logo/logo1.png"
+              src="/assets/logo/logo2-white.png"
               alt="College Logo"
-              className="h-12 sm:h-14 md:h-16 lg:h-20 xl:h-24 w-auto object-contain"
+              className="block h-14 w-auto object-contain sm:h-16 md:h-20"
             />
           </Link>
 

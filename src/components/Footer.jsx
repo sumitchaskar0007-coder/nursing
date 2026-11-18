@@ -8,7 +8,7 @@ import {
   Linkedin,
 } from "lucide-react"
 
-import logo from "/assets/logo/logo1.png"
+import logo from "/assets/logo/logo2-white.png"
 
 const Footer = () => {
   const currentYear = new Date().getFullYear()
@@ -31,11 +31,11 @@ const Footer = () => {
 
           {/* BRAND */}
           <div className="text-center lg:text-left">
-            <div className="mb-4 inline-flex justify-center lg:justify-start bg-white p-3 rounded-lg">
+            <div className="mb-4 inline-flex items-center justify-center rounded-lg bg-white p-2">
               <img
                 src={logo}
                 alt="Jadhavar Paramedical College Logo"
-                className="h-14 sm:h-16 md:h-18 lg:h-20 w-auto object-contain"
+                className="block h-16 w-auto object-contain"
               />
             </div>
 

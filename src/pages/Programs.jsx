@@ -37,6 +37,7 @@ import {
   Target,
   Apple,
   Tv,
+  Computer,
   CheckCircle,
   PartyPopper,
   Zap,
@@ -69,7 +70,9 @@ const Programs = () => {
         "Professional trainers for communication skills",
         "Remedial coaching for weak students",
         "Individual attention to specific deficiencies",
-        "Regular assessment and feedback"
+        "Regular assessment and feedback",
+        "Nandi Foundation soft skills training",
+        "Mahindra Pride Classroom training"
       ]
     },
     {
@@ -580,6 +583,24 @@ const Programs = () => {
         "Cardiac monitoring equipment",
         "Advanced wound care supplies"
       ]
+    },
+    {
+      id: 7,
+      icon: <Computer className="w-8 h-8" />,
+      title: "Computer Lab",
+      description: "Digital learning and computer skills for nursing education",
+      features: [
+        "Computer-based learning and research",
+        "Access to online nursing resources",
+        "Digital presentations and assignments",
+        "Practice with educational software"
+      ],
+      equipment: [
+        "Networked desktop computers",
+        "High-speed internet access",
+        "Nursing and educational software",
+        "Printer and presentation equipment"
+      ]
     }
   ]
 
@@ -656,9 +677,7 @@ const Programs = () => {
                 Nursing Education Programs
               </h1>
               <p className="text-gray-600 max-w-3xl mx-auto">
-                The Institute offers comprehensive nursing education programs approved by 
-                <strong> Indian Nursing Council (INC)</strong> and 
-                <strong> Maharashtra Nursing Council</strong>, focusing on holistic development of nursing professionals.
+                The Maharashtra State Board of Nursing and Paramedical Education offers comprehensive nursing education programs, focusing on holistic development of nursing professionals.
               </p>
             </motion.div>
 
