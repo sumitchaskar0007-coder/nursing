@@ -22,11 +22,18 @@ import placementBanner from '/assets/images/placement.png'
 const Placements = () => {
 
   const hospitalTieUps = [
-    'KAMALA NEHRU HOSPITAL, PUNE',
-    'INAMDAR MULTISPECIALITY HOSPITAL, PUNE',
-    'DINANATH MANGESHKAR HOSPITAL, PUNE',
-    'BHARATI HOSPITAL, PUNE',
-    'RUBY HALL CLINIC, HINJAWADI, PUNE',
+    { name: 'KAMALA NEHRU HOSPITAL, PUNE' },
+    {
+      name: 'INAMDAR MULTISPECIALITY HOSPITAL, PUNE',
+      contact: 'Mrs. Sherly'
+    },
+    { name: 'DINANATH MANGESHKAR HOSPITAL, PUNE' },
+    { name: 'BHARATI HOSPITAL, PUNE' },
+    { name: 'RUBY HALL CLINIC, HINJAWADI, PUNE' },
+    {
+      name: 'GALAXY MULTISPECIALITY HOSPITAL, NARHE, PUNE',
+      contact: 'Dr. Kiran Khandu Bhalerao'
+    },
   ]
 
   const internationalPlacements = [
@@ -267,7 +274,10 @@ const Placements = () => {
                 >
                   <Stethoscope className="w-8 h-8 text-primary" />
                   <div>
-                    <h3 className="font-bold text-lg">{hospital}</h3>
+                    <h3 className="font-bold text-lg">{hospital.name}</h3>
+                    {hospital.contact && (
+                      <p className="text-sm text-gray-600">Contact: {hospital.contact}</p>
+                    )}
                     <p className="text-sm text-gray-600">
                       Internship • Clinical Rotation • Placement
                     </p>
