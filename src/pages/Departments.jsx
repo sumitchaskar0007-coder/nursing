@@ -73,6 +73,10 @@ const Departments = () => {
                     <span className="w-2 h-2 bg-primary rounded-full mt-2 mr-3"></span>
                     Extensive clinical & hospital training
                   </li>
+                  <li className="flex items-start">
+                    <span className="w-2 h-2 bg-primary rounded-full mt-2 mr-3"></span>
+                    Pediatric nursing
+                  </li>
                 </ul>
               </div>
             </motion.div>

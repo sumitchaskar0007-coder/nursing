@@ -116,6 +116,36 @@ const Programs = () => {
         "One-year tenure for council members",
         "Organizes and supervises activities of different Student Associations"
       ]
+    },
+    {
+      id: 6,
+      icon: <Presentation className="w-8 h-8" />,
+      title: "National Level Conference & Workshop",
+      description: "Conference and workshop opportunities that support students’ nursing knowledge and professional development.",
+      features: [
+        "Exposure to current topics in nursing and healthcare",
+        "Learning through conference sessions and workshops"
+      ]
+    },
+    {
+      id: 7,
+      icon: <UsersRound className="w-8 h-8" />,
+      title: "Personal Skills Development",
+      description: "Activities to help students strengthen personal and professional skills.",
+      features: [
+        "Communication and interpersonal skills",
+        "Confidence and professional growth"
+      ]
+    },
+    {
+      id: 8,
+      icon: <Computer className="w-8 h-8" />,
+      title: "AI German Language Sessions",
+      description: "German language learning sessions supported by AI tools.",
+      features: [
+        "Guided German language practice",
+        "AI-supported learning activities"
+      ]
     }
   ]
 
@@ -677,7 +707,7 @@ const Programs = () => {
                 Nursing Education Programs
               </h1>
               <p className="text-gray-600 max-w-3xl mx-auto">
-                The Maharashtra State Board of Nursing and Paramedical Education offers comprehensive nursing education programs, focusing on holistic development of nursing professionals.
+                Our nursing programs are approved by the Maharashtra State Board of Nursing and Paramedical Education (MSBNPE), with a focus on nursing education and student development.
               </p>
             </motion.div>
 
@@ -722,6 +752,10 @@ const Programs = () => {
                     <li className="flex items-start">
                       <div className="w-2 h-2 bg-primary rounded-full mt-2 mr-3 flex-shrink-0"></div>
                       <span>Psychiatric Nursing</span>
+                    </li>
+                    <li className="flex items-start">
+                      <div className="w-2 h-2 bg-primary rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                      <span>Pediatric Nursing</span>
                     </li>
                   </ul>
                 </div>

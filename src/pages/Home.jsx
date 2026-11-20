@@ -148,7 +148,8 @@ const Home = () => {
         "Medical-Surgical Nursing",
         "Midwifery & Obstetrics",
         "Community Health Nursing",
-        "Psychiatric Nursing"
+        "Psychiatric Nursing",
+        "Pediatric Nursing"
       ],
       color: "from-blue-500 to-blue-600"
     },
@@ -857,14 +858,10 @@ const Home = () => {
                 Why Choose Jadhavar Institute of Nursing?
               </h3>
               <p className="text-sm md:text-base text-gray-600 mb-3">
-                Located in Pune, our institute is approved by the Maharashtra state Board of Nursing and paramedical Education. We provide modern nursing labs, experienced faculty, 
-                and extensive clinical exposure through hospital tie-ups, ensuring students gain 
-                real-world nursing experience.
+                Located in Pune, our GNM and ANM nursing programs are approved by the Maharashtra State Board of Nursing and Paramedical Education (MSBNPE). Students build practical knowledge through nursing education and clinical exposure.
               </p>
               <p className="text-sm md:text-base text-gray-600">
-                Our nursing programs (GNM, ANM) prepare students to serve in 
-                hospitals, community health centers, and international healthcare settings with 
-                compassion, competence, and professional excellence.
+                National level conferences and workshops, personal skills development, and AI German language sessions support students’ academic and professional growth.
               </p>
             </motion.div>
           </div>

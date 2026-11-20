@@ -32,16 +32,12 @@ const About = () => {
   ]
 
   const nursingAchievements = [
-    "Recognized by Indian Nursing Council (INC)",
-    "Approved by Maharashtra Nursing Council",
-    "Affiliated with Maharashtra University of Health Sciences",
-    "1000+ Nursing Graduates since inception",
-    "95% Placement Record in Top Hospitals",
-    "Modern Simulation Labs with Advanced Mannequins",
-    "Tie-ups with 50+ Multi-specialty Hospitals",
-    "Regular Workshops by Senior Nursing Professionals",
-    "International Nursing Standards Curriculum",
-    "Community Health Outreach Programs"
+    "GNM and ANM nursing programs",
+    "Approved by Maharashtra State Board of Nursing and Paramedical Education (MSBNPE)",
+    "Clinical learning and hospital exposure",
+    "National Level Conference & Workshop",
+    "Personal Skills Development",
+    "AI German Language Sessions"
   ]
 
   return (
@@ -120,7 +116,7 @@ const About = () => {
                 </div>
 
                 <p className="text-lg text-gray-700 leading-relaxed mb-6">
-                  Our institute is approved by the <strong>Maharashtra state Board of Nursing and paramedical Education</strong>, and affiliated with reputed universities. We provide a nurturing environment that combines theoretical knowledge with extensive clinical exposure, preparing students to excel in diverse healthcare settings.
+                  Our nursing programs are approved by the <strong>Maharashtra State Board of Nursing and Paramedical Education (MSBNPE)</strong>. We combine classroom learning with clinical experience and student development activities to prepare learners for nursing practice.
                 </p>
               </motion.div>
 
@@ -232,7 +228,7 @@ const About = () => {
                       </div>
                       <h3 className="text-xl font-heading font-bold text-neutral-dark">Vice-President</h3>
                       <p className="text-primary font-semibold">Adv. Shardul Sudhakarrao Jadhavar</p>
-                      <p className="text-sm text-gray-600 mt-1">M.B.A., P.G.D.H.R.M., B.Com., L.L.M.</p>
+                      <p className="text-sm text-gray-600 mt-1">M.B.A., P.G.D.H.R.M., B.Com., D.H.R.&amp;L., D.C.L., D.CP.L., APCL, DIPL, CMED, D.LL&amp;L.W., L.L.M.</p>
                     </div>
                     <div className="space-y-3 text-gray-700">
                       <p>
@@ -436,7 +432,7 @@ const About = () => {
               >
                 <div className="flex items-center space-x-3 mb-6">
                   <Award className="w-8 h-8 text-primary" />
-                  <h2 className="text-2xl font-heading font-bold text-neutral-dark">Our Nursing Achievements</h2>
+                  <h2 className="text-2xl font-heading font-bold text-neutral-dark">Nursing Education & Student Development</h2>
                 </div>
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {nursingAchievements.map((achievement, index) => (
@@ -481,14 +477,14 @@ const About = () => {
                 className="card bg-gradient-to-br from-primary/5 to-primary-light/5"
               >
                 <h2 className="text-3xl font-heading font-bold text-neutral-dark mb-6">
-                  Why Choose Our Nursing Institute?
+                  Why Choose Jadhavar Institute of Nursing?
                 </h2>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
                     <ul className="space-y-4 text-gray-700">
                       <li className="flex items-start space-x-3">
                         <span className="text-primary font-bold mt-1">✓</span>
-                        <span><strong>INC & MNC Approved:</strong> Recognized by Indian Nursing Council and Maharashtra Nursing Council</span>
+                        <span><strong>MSBNPE Approved:</strong> Nursing programs approved by the Maharashtra State Board of Nursing and Paramedical Education</span>
                       </li>
                       <li className="flex items-start space-x-3">
                         <span className="text-primary font-bold mt-1">✓</span>
@@ -500,11 +496,11 @@ const About = () => {
                       </li>
                       <li className="flex items-start space-x-3">
                         <span className="text-primary font-bold mt-1">✓</span>
-                        <span><strong>Hospital Tie-ups:</strong> Clinical training in 50+ multi-specialty hospitals</span>
+                        <span><strong>Clinical Learning:</strong> Practical learning and hospital based clinical exposure</span>
                       </li>
                       <li className="flex items-start space-x-3">
                         <span className="text-primary font-bold mt-1">✓</span>
-                        <span><strong>Placement Support:</strong> 95% placement record in reputed hospitals</span>
+                        <span><strong>National Conferences & Workshops:</strong> Opportunities to participate in nursing conferences and workshops</span>
                       </li>
                     </ul>
                   </div>
@@ -516,7 +512,7 @@ const About = () => {
                       </li>
                       <li className="flex items-start space-x-3">
                         <span className="text-primary font-bold mt-1">✓</span>
-                        <span><strong>Holistic Development:</strong> Personality development, communication skills, and soft skills training</span>
+                        <span><strong>Personal Skills Development:</strong> Activities that support communication, confidence, and professional growth</span>
                       </li>
                       <li className="flex items-start space-x-3">
                         <span className="text-primary font-bold mt-1">✓</span>
@@ -528,7 +524,7 @@ const About = () => {
                       </li>
                       <li className="flex items-start space-x-3">
                         <span className="text-primary font-bold mt-1">✓</span>
-                        <span><strong>Hostel Facilities:</strong> Safe and comfortable accommodation for outstation students</span>
+                        <span><strong>AI German Language Sessions:</strong> Language learning sessions to support students interested in German</span>
                       </li>
                     </ul>
                   </div>
