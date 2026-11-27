@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
     Container,
     Paper,
@@ -19,6 +19,7 @@ const AdminLogin = () => {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
+    const { state } = useLocation();
 
     const handleChange = (e) => {
         setFormData({
@@ -35,7 +36,7 @@ const AdminLogin = () => {
         try {
             const response = await authAPI.login(formData);
             localStorage.setItem('token', response.data.token);
-            navigate('/admin/dashboard');
+            navigate(state?.from || '/admin', { replace: true });
         } catch (err) {
             setError(err.response?.data?.message || 'Login failed');
         } finally {

@@ -34,6 +34,7 @@ import {
 } from '@mui/icons-material';
 
 import { galleryAPI } from '../../api';
+import { uploadErrorMessage, validateImage } from './imageUpload';
 
 const GalleryAdmin = () => {
   const navigate = useNavigate();
@@ -43,6 +44,8 @@ const GalleryAdmin = () => {
   const [error, setError] = useState('');
   const [openDialog, setOpenDialog] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -57,6 +60,7 @@ const GalleryAdmin = () => {
 
   // ================= FETCH =================
   const fetchGalleryItems = async () => {
+    setError('');
     try {
       const res = await galleryAPI.getAll();
       setGalleryItems(res.data);
@@ -69,6 +73,7 @@ const GalleryAdmin = () => {
 
   // ================= OPEN DIALOG =================
   const handleOpenDialog = (item = null) => {
+    setSaveError('');
     if (item) {
       setEditingItem(item);
       setFormData({
@@ -108,27 +113,43 @@ const GalleryAdmin = () => {
 
   const handleFileChange = (e) => {
     setFormData(prev => ({ ...prev, image: e.target.files[0] }));
+    setSaveError('');
   };
 
-  // ================= SUBMIT =================
-  const handleSubmit = async () => {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (saving) return;
+
+    const title = formData.title.trim();
+    const message = validateImage(formData.image);
+    if (!title || (!editingItem && !formData.image) || message) {
+      setSaveError(message || (!title ? 'Enter a title.' : 'Choose an image to add to the gallery.'));
+      return;
+    }
+
+    setSaving(true);
+    setSaveError('');
     try {
       const data = new FormData();
-      data.append('title', formData.title);
+      data.append('title', title);
       data.append('description', formData.description);
       data.append('category', formData.category);
       if (formData.image) data.append('image', formData.image);
 
-      if (editingItem) {
-        await galleryAPI.update(editingItem._id, data);
-      } else {
-        await galleryAPI.create(data);
+      const response = editingItem
+        ? await galleryAPI.update(editingItem._id, data)
+        : await galleryAPI.create(data);
+      if (response.data?.success === false) {
+        setSaveError(response.data.message || 'Failed to save gallery item.');
+        return;
       }
 
-      fetchGalleryItems();
       handleCloseDialog();
+      await fetchGalleryItems();
     } catch (err) {
-      setError('Failed to save gallery item');
+      setSaveError(uploadErrorMessage(err, 'Failed to save gallery item.'));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -168,7 +189,7 @@ const GalleryAdmin = () => {
         <Typography variant="h4" fontWeight={600}>
           Gallery Management
         </Typography>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={() => handleOpenDialog()}>
+        <Button variant="contained" startIcon={<AddIcon />} disabled={saving} onClick={() => handleOpenDialog()}>
           Add New
         </Button>
       </Box>
@@ -208,10 +229,10 @@ const GalleryAdmin = () => {
                   {new Date(item.createdAt).toLocaleDateString()}
                 </TableCell>
                 <TableCell align="center">
-                  <IconButton onClick={() => handleOpenDialog(item)}>
+                  <IconButton disabled={saving} onClick={() => handleOpenDialog(item)}>
                     <EditIcon />
                   </IconButton>
-                  <IconButton color="error" onClick={() => handleDelete(item._id)}>
+                  <IconButton color="error" disabled={saving} onClick={() => handleDelete(item._id)}>
                     <DeleteIcon />
                   </IconButton>
                 </TableCell>
@@ -222,12 +243,19 @@ const GalleryAdmin = () => {
       </TableContainer>
 
       {/* ================= DIALOG ================= */}
-      <Dialog open={openDialog} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
+      <Dialog
+        open={openDialog}
+        onClose={saving ? undefined : handleCloseDialog}
+        maxWidth="sm"
+        fullWidth
+        slotProps={{ paper: { component: 'form', onSubmit: handleSubmit } }}
+      >
         <DialogTitle>
           {editingItem ? 'Edit Gallery Item' : 'Add Gallery Item'}
         </DialogTitle>
 
         <DialogContent>
+          {saveError && <Alert severity="error" sx={{ mb: 1 }}>{saveError}</Alert>}
           <TextField
             fullWidth
             label="Title"
@@ -236,6 +264,7 @@ const GalleryAdmin = () => {
             onChange={handleChange}
             margin="normal"
             required
+            disabled={saving}
           />
 
           <TextField
@@ -247,6 +276,7 @@ const GalleryAdmin = () => {
             margin="normal"
             multiline
             rows={3}
+            disabled={saving}
           />
 
           <FormControl fullWidth margin="normal">
@@ -256,6 +286,7 @@ const GalleryAdmin = () => {
               value={formData.category}
               onChange={handleChange}
               label="Category"
+              disabled={saving}
             >
               <MenuItem value="events">Events</MenuItem>
               <MenuItem value="activities">Activities</MenuItem>
@@ -267,6 +298,7 @@ const GalleryAdmin = () => {
             variant="outlined"
             component="label"
             fullWidth
+            disabled={saving}
             sx={{ mt: 2 }}
           >
             Upload Image
@@ -274,6 +306,7 @@ const GalleryAdmin = () => {
               type="file"
               hidden
               accept="image/*"
+              disabled={saving}
               onChange={handleFileChange}
             />
           </Button>
@@ -286,9 +319,9 @@ const GalleryAdmin = () => {
         </DialogContent>
 
         <DialogActions>
-          <Button onClick={handleCloseDialog}>Cancel</Button>
-          <Button variant="contained" onClick={handleSubmit}>
-            {editingItem ? 'Update' : 'Add'}
+          <Button disabled={saving} onClick={handleCloseDialog}>Cancel</Button>
+          <Button type="submit" variant="contained" disabled={saving}>
+            {saving ? 'Saving...' : editingItem ? 'Update' : 'Add'}
           </Button>
         </DialogActions>
       </Dialog>

@@ -1,36 +1,57 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import Alert from "@mui/material/Alert";
 import { blogAPI } from "../../api";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
+import { uploadErrorMessage, validateImage } from "./imageUpload";
+
+const emptyForm = {
+  title: "",
+  author: "",
+  readTime: "",
+  excerpt: "",
+  content: "",
+  image: null,
+};
 
 const BlogAdmin = () => {
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  const [form, setForm] = useState({
-    title: "",
-    author: "",
-    readTime: "",
-    excerpt: "",
-    content: "",
-    image: null,
-  });
+  const [form, setForm] = useState(emptyForm);
+  const [editingBlog, setEditingBlog] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const [preview, setPreview] = useState("");
+  const imageInput = useRef(null);
+  const formHeading = useRef(null);
+  const imageError = validateImage(form.image);
+  const coverPreview = form.image ? (imageError ? "" : preview) : editingBlog?.coverImage;
 
   useEffect(() => {
     loadBlogs();
   }, []);
 
+  useEffect(() => {
+    if (!form.image || imageError) return;
+
+    const url = URL.createObjectURL(form.image);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [form.image, imageError]);
+
   const loadBlogs = async () => {
     setLoading(true);
     try {
       const res = await blogAPI.getAll();
-      // Handle both array response and object with blogs property
-      setBlogs(Array.isArray(res.data) ? res.data : res.data.blogs || []);
+      const items = Array.isArray(res.data) ? res.data : res.data.blogs || [];
+      setBlogs(items);
+      return items;
     } catch (error) {
       console.error("Error loading blogs:", error);
-      alert("Failed to load blogs");
+      setNotice({ severity: "error", message: "Failed to load blogs." });
+      return null;
     } finally {
       setLoading(false);
     }
@@ -46,64 +67,100 @@ const BlogAdmin = () => {
 
   // 🔥 HANDLE INPUT
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((current) => ({ ...current, [name]: value }));
   };
 
-  // 🔥 HANDLE IMAGE
   const handleImage = (e) => {
-    setForm({ ...form, image: e.target.files[0] });
+    const image = e.target.files[0];
+    setForm((current) => ({ ...current, image }));
+    setNotice(null);
   };
 
-  // 🔥 SUBMIT
-  const handleSubmit = async () => {
-    if (!form.title || !form.content) {
-      alert("Please fill in title and content");
+  const resetForm = () => {
+    setEditingBlog(null);
+    setForm(emptyForm);
+    imageInput.current.value = "";
+  };
+
+  const handleEdit = (blog) => {
+    setEditingBlog(blog);
+    setForm({
+      title: blog.title,
+      author: blog.author || "",
+      readTime: blog.readTime || "",
+      excerpt: blog.excerpt || "",
+      content: blog.content || "",
+      image: null,
+    });
+    imageInput.current.value = "";
+    setNotice(null);
+    formHeading.current.focus();
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (submitting || imageError) return;
+    if (!form.title.trim() || !form.content || form.content === "<p><br></p>") {
+      setNotice({ severity: "error", message: "Please fill in the title and content." });
       return;
     }
 
     setSubmitting(true);
-    
+    setNotice(null);
+
     try {
       const formData = new FormData();
+      const title = form.title.trim();
+      const slug = editingBlog?.slug || generateSlug(title);
 
-      formData.append("title", form.title);
+      formData.append("title", title);
       formData.append("author", form.author || "Admin");
       formData.append("readTime", form.readTime || "5 min read");
       formData.append("excerpt", form.excerpt);
       formData.append("content", form.content);
-      formData.append("slug", generateSlug(form.title));
+      formData.append("slug", slug);
 
       if (form.image) {
         formData.append("image", form.image);
       }
 
-      const response = await blogAPI.create(formData);
-      
-      if (response.data.success) {
-        alert("✅ Blog Created Successfully");
-        
-        // Reset form
-        setForm({
-          title: "",
-          author: "",
-          readTime: "",
-          excerpt: "",
-          content: "",
-          image: null,
+      const response = editingBlog
+        ? await blogAPI.update(editingBlog._id, formData)
+        : await blogAPI.create(formData);
+      if (response.data?.success === false) {
+        setNotice({
+          severity: "error",
+          message: response.data.message || "Failed to save the blog.",
         });
-        
-        // Reset file input
-        const fileInput = document.querySelector('input[type="file"]');
-        if (fileInput) fileInput.value = "";
-        
-        // Reload blogs
-        await loadBlogs();
-      } else {
-        alert("Failed to create blog");
+        return;
       }
+
+      resetForm();
+      const items = await loadBlogs();
+      if (!items) {
+        setNotice({
+          severity: "warning",
+          message: "The blog was saved, but the blog list could not be refreshed. Reload the page to verify it.",
+        });
+        return;
+      }
+
+      const savedBlog = items.find((blog) =>
+        editingBlog ? blog._id === editingBlog._id : blog.slug === slug
+      );
+      if (form.image && (!savedBlog?.coverImage || savedBlog.coverImage === editingBlog?.coverImage)) {
+        setNotice({
+          severity: "warning",
+          message: "The blog was saved, but the new cover image is missing. Open Edit to retry the upload.",
+        });
+        return;
+      }
+
+      setNotice({ severity: "success", message: editingBlog ? "Blog updated." : "Blog published." });
     } catch (error) {
-      console.error("Error creating blog:", error);
-      alert(error.response?.data?.message || "Failed to create blog");
+      console.error("Error saving blog:", error);
+      setNotice({ severity: "error", message: uploadErrorMessage(error, "Failed to save the blog.") });
     } finally {
       setSubmitting(false);
     }
@@ -148,71 +205,105 @@ const BlogAdmin = () => {
         </Link>
       </div>
 
-      <h2 style={{ marginBottom: "20px" }}>📝 Blog Admin Panel</h2>
+      <h2 ref={formHeading} tabIndex={-1} style={{ marginBottom: "20px" }}>
+        {editingBlog ? "Edit Blog" : "Blog Admin Panel"}
+      </h2>
 
-      {/* TITLE */}
-      <input
-        name="title"
-        placeholder="Enter Blog Title *"
-        value={form.title}
-        onChange={handleChange}
-        style={inputStyle}
-        required
-      />
+      {notice && <Alert severity={notice.severity} sx={{ mb: 2 }}>{notice.message}</Alert>}
 
-      {/* AUTHOR */}
-      <input
-        name="author"
-        placeholder="Author Name (default: Admin)"
-        value={form.author}
-        onChange={handleChange}
-        style={inputStyle}
-      />
+      <form onSubmit={handleSubmit}>
+        <fieldset disabled={submitting}>
+          <input
+            name="title"
+            placeholder="Enter Blog Title *"
+            value={form.title}
+            onChange={handleChange}
+            style={inputStyle}
+            required
+          />
 
-      {/* READ TIME */}
-      <input
-        name="readTime"
-        placeholder="Read Time (default: 5 min read)"
-        value={form.readTime}
-        onChange={handleChange}
-        style={inputStyle}
-      />
+          <input
+            name="author"
+            placeholder="Author Name (default: Admin)"
+            value={form.author}
+            onChange={handleChange}
+            style={inputStyle}
+          />
 
-      {/* EXCERPT */}
-      <textarea
-        name="excerpt"
-        placeholder="Short SEO Description (Meta Description)"
-        value={form.excerpt}
-        onChange={handleChange}
-        style={{ ...inputStyle, height: "80px" }}
-      />
+          <input
+            name="readTime"
+            placeholder="Read Time (default: 5 min read)"
+            value={form.readTime}
+            onChange={handleChange}
+            style={inputStyle}
+          />
 
-      {/* IMAGE */}
-      <input 
-        type="file" 
-        onChange={handleImage} 
-        style={{ marginBottom: "15px" }}
-        accept="image/*"
-      />
+          <textarea
+            name="excerpt"
+            placeholder="Short SEO Description (Meta Description)"
+            value={form.excerpt}
+            onChange={handleChange}
+            style={{ ...inputStyle, height: "80px" }}
+          />
 
-      {/* EDITOR */}
-      <ReactQuill
-        value={form.content}
-        onChange={(value) => setForm({ ...form, content: value })}
-        modules={modules}
-        formats={formats}
-        style={{ marginBottom: "20px", height: "300px" }}
-        placeholder="Write your blog content here..."
-      />
+          <label htmlFor="blog-cover-image" style={{ display: "block", fontWeight: 600 }}>
+            {editingBlog?.coverImage ? "Replace cover image" : "Cover image"}
+          </label>
+          <input
+            id="blog-cover-image"
+            type="file"
+            ref={imageInput}
+            onChange={handleImage}
+            style={{ marginBottom: "15px" }}
+            accept="image/*"
+          />
+          {form.image && (
+            <button
+              type="button"
+              onClick={() => {
+                imageInput.current.value = "";
+                setForm((current) => ({ ...current, image: null }));
+              }}
+            >
+              Clear selection
+            </button>
+          )}
+          {imageError && <Alert severity="error" sx={{ mb: 2 }}>{imageError}</Alert>}
+          {coverPreview && (
+            <img
+              src={coverPreview}
+              alt="Blog cover preview"
+              style={{ display: "block", maxWidth: "100%", maxHeight: "180px", marginBottom: "15px" }}
+            />
+          )}
 
-      {/* SUBMIT */}
-      <button 
-        onClick={handleSubmit} 
-        style={buttonStyle}
-        disabled={submitting}
-      >
-        {submitting ? "Publishing..." : "🚀 Publish Blog"}
-      </button>
+          <ReactQuill
+            value={form.content}
+            onChange={(content) => setForm((current) => ({ ...current, content }))}
+            readOnly={submitting}
+            modules={modules}
+            formats={formats}
+            style={{ marginBottom: "20px", height: "300px" }}
+            placeholder="Write your blog content here..."
+          />
+
+          <button type="submit" style={buttonStyle} disabled={Boolean(imageError)}>
+            {submitting ? "Saving..." : editingBlog ? "Save Changes" : "Publish Blog"}
+          </button>
+          {editingBlog && (
+            <button
+              type="button"
+              style={{ marginLeft: "12px" }}
+              onClick={() => {
+                resetForm();
+                setNotice(null);
+              }}
+            >
+              Cancel
+            </button>
+          )}
+        </fieldset>
+      </form>
 
       <hr style={{ margin: "40px 0" }} />
 
@@ -238,8 +329,15 @@ const BlogAdmin = () => {
                 style={{ maxWidth: "100px", maxHeight: "60px", objectFit: "cover", marginTop: "10px" }}
               />
             )}
-            <div style={{ marginTop: "10px" }}>
-              <button onClick={() => handleDelete(b._id)} style={deleteBtn}>
+            <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+              <button
+                onClick={() => handleEdit(b)}
+                style={{ ...deleteBtn, background: "#1976d2" }}
+                disabled={submitting}
+              >
+                Edit
+              </button>
+              <button onClick={() => handleDelete(b._id)} style={deleteBtn} disabled={submitting}>
                 Delete
               </button>
             </div>

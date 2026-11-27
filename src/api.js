@@ -20,9 +20,6 @@ const API_URL =
 // ================= AXIOS INSTANCE =================
 const api = axios.create({
   baseURL: API_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
   withCredentials: false, // JWT in headers (correct)
 });
 
@@ -49,15 +46,8 @@ export const galleryAPI = {
   getAll: () => api.get("/gallery"),
   getById: (id) => api.get(`/gallery/${id}`),
 
-  create: (formData) =>
-    api.post("/gallery", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    }),
-
-  update: (id, formData) =>
-    api.put(`/gallery/${id}`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    }),
+  create: (formData) => api.post("/gallery", formData),
+  update: (id, formData) => api.put(`/gallery/${id}`, formData),
 
   delete: (id) => api.delete(`/gallery/${id}`),
 };
@@ -96,15 +86,8 @@ export const blogAPI = {
   getAll: () => api.get("/blogs"),
   getBySlug: (slug) => api.get(`/blogs/${slug}`),
   
-  create: (formData) =>
-    api.post("/blogs", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    }),
-  
-  update: (id, formData) =>
-    api.put(`/blogs/${id}`, formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    }),
+  create: (formData) => api.post("/blogs", formData),
+  update: (id, formData) => api.put(`/blogs/${id}`, formData),
   
   delete: (id) => api.delete(`/blogs/${id}`),
 };
