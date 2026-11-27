@@ -34,8 +34,12 @@ const AdminLogin = () => {
         setLoading(true);
 
         try {
-            const response = await authAPI.login(formData);
-            localStorage.setItem('token', response.data.token);
+            const { data } = await authAPI.login(formData);
+            if (typeof data?.token !== 'string' || !data.token.trim()) {
+                setError('The server did not return an admin session. Please try again.');
+                return;
+            }
+            localStorage.setItem('token', data.token);
             navigate(state?.from || '/admin', { replace: true });
         } catch (err) {
             setError(err.response?.data?.message || 'Login failed');
@@ -52,9 +56,9 @@ const AdminLogin = () => {
                         Admin Login
                     </Typography>
                     
-                    {error && (
-                        <Alert severity="error" sx={{ mb: 2 }}>
-                            {error}
+                    {(error || state?.sessionExpired) && (
+                        <Alert severity={error ? 'error' : 'warning'} sx={{ mb: 2 }}>
+                            {error || 'Your admin session is no longer valid. Sign in again to continue.'}
                         </Alert>
                     )}
 

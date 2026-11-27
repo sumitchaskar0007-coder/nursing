@@ -27,7 +27,7 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
-    if (token) {
+    if (token && config.url !== "/auth/login") {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
@@ -38,7 +38,7 @@ api.interceptors.request.use(
 // ================= AUTH API =================
 export const authAPI = {
   login: (credentials) => api.post("/auth/login", credentials),
-  checkAuth: () => api.get("/auth/check-auth"),
+  checkAuth: (config) => api.get("/auth/check-auth", config),
 };
 
 // ================= GALLERY API =================

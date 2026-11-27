@@ -159,8 +159,8 @@ const GalleryAdmin = () => {
     try {
       await galleryAPI.delete(id);
       fetchGalleryItems();
-    } catch {
-      setError('Failed to delete gallery item');
+    } catch (err) {
+      setError(uploadErrorMessage(err, 'Failed to delete gallery item.'));
     }
   };
 
@@ -229,10 +229,10 @@ const GalleryAdmin = () => {
                   {new Date(item.createdAt).toLocaleDateString()}
                 </TableCell>
                 <TableCell align="center">
-                  <IconButton disabled={saving} onClick={() => handleOpenDialog(item)}>
+                  <IconButton aria-label="Edit gallery item" disabled={saving} onClick={() => handleOpenDialog(item)}>
                     <EditIcon />
                   </IconButton>
-                  <IconButton color="error" disabled={saving} onClick={() => handleDelete(item._id)}>
+                  <IconButton aria-label="Delete gallery item" color="error" disabled={saving} onClick={() => handleDelete(item._id)}>
                     <DeleteIcon />
                   </IconButton>
                 </TableCell>
